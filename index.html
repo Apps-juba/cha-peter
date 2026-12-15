@@ -254,6 +254,10 @@ header:before{display:none}
 #carregando.ok{opacity:0;pointer-events:none}
 #carregando i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(98,231,255,.25);border-top-color:#62e7ff;animation:giro 1s linear infinite}
 @keyframes giro{to{transform:rotate(360deg)}}
+#ovVideo{z-index:50;background:rgba(2,4,20,.92)}
+#ovVideo .vbox{position:relative;width:min(92vw,520px);border-radius:20px;overflow:hidden;border:1.5px solid rgba(98,231,255,.5);box-shadow:0 0 30px rgba(60,160,255,.35);background:#000}
+#ovVideo video{display:none;width:100%;max-height:80vh;background:#000}
+#fecharVideo{position:absolute;right:8px;top:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(8,14,52,.82);color:#fff;font-size:1.05rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -309,6 +313,14 @@ header:before{display:none}
 <footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a><a id="toggleMusica" class="musica-toggle" role="button" tabindex="0" aria-label="Ligar ou desligar a música de fundo">🔊 Desligar música</a></footer>
 
 <audio id="musicaFundo" src="audio/musica.mp3" loop preload="auto"></audio>
+
+<div class="overlay" id="ovVideo" aria-hidden="true">
+  <div class="vbox">
+    <button type="button" id="fecharVideo" aria-label="Fechar vídeo">✕</button>
+    <video id="vObrigado" playsinline controls preload="none"></video>
+    <video id="vAstronauta" playsinline controls preload="none"></video>
+  </div>
+</div>
 
 <div class="overlay" id="ovForm">
   <div class="box">
@@ -449,6 +461,7 @@ function atualizarSelecao(){
 $('limparSelecao').onclick=()=>{escolhidos=[];desenhar();};
 $('continuarSelecao').onclick=()=>{if(escolhidos.length)abrirForm(escolhidos.slice());};
 function abrirForm(lista){
+  prepararVideo('obrigado');
   escolhidos=Array.isArray(lista)?lista.slice():[lista];
   $('numEscolhido').textContent=escolhidos.join(', ');
   $('resumoSelecao').textContent=escolhidos.length+' '+(escolhidos.length===1?'número será reservado':'números serão reservados')+' com um único cadastro.';
@@ -489,6 +502,7 @@ $('confirmar').onclick=async()=>{
       const lista=escolhidos.join(', ');
       $('okTxt').textContent=(escolhidos.length===1?'Número ':'Números ')+lista+' reservado(s) para '+nome.split(' ')[0]+'! Sua participação está registrada. Obrigado por embarcar nessa missão com o '+BEBE+' 💙';
       $('formArea').style.display='none';$('okArea').style.display='block';$('nome').value='';$('telefone').value='';
+      abrirVideo('obrigado');
       escolhidos=[];await carregar();
     }else{
       $('msg').textContent=j.erro||'Não foi possível reservar.';
@@ -604,6 +618,56 @@ $('trocarSenha').onclick=async()=>{
   else $('msgConfig').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';
 };
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// ===== VÍDEOS =====
+// Coloque os arquivos na pasta "video" do repositório e ajuste os nomes aqui.
+const VIDEOS={obrigado:'video/obrigado.mp4',astronauta:'video/astronauta.mp4'};
+const ovVideo=$('ovVideo');
+let videoAtual=null,musicaTocava=false;
+function pegarVideo(k){return $(k==='obrigado'?'vObrigado':'vAstronauta');}
+function musicaEl(){return document.getElementById('musicaFundo');}
+// Começa a baixar o vídeo antes de ser necessário (não pesa no carregamento da página).
+function prepararVideo(k){
+  const v=pegarVideo(k);
+  if(!v.getAttribute('src'))v.src=VIDEOS[k];
+  if(!v.dataset.pronto){v.dataset.pronto='1';v.preload='auto';v.load();}
+}
+function abrirVideo(k){
+  if(videoAtual)return;
+  const v=pegarVideo(k);
+  if(!v.getAttribute('src'))v.src=VIDEOS[k];
+  if(v.error)return; // arquivo não encontrado: segue sem o vídeo
+  videoAtual=v;
+  const m=musicaEl();musicaTocava=!!(m&&!m.paused);if(musicaTocava)m.pause();
+  $('vObrigado').style.display=k==='obrigado'?'block':'none';
+  $('vAstronauta').style.display=k==='astronauta'?'block':'none';
+  ovVideo.classList.add('on');ovVideo.setAttribute('aria-hidden','false');
+  try{v.currentTime=0;}catch(e){}
+  const p=v.play();
+  // Se o navegador bloquear o som automático, o vídeo fica parado com os controles para a pessoa dar play.
+  if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotSupportedError')fecharVideo();});
+}
+function fecharVideo(){
+  if(!videoAtual)return;
+  videoAtual.pause();videoAtual=null;
+  ovVideo.classList.remove('on');ovVideo.setAttribute('aria-hidden','true');
+  const m=musicaEl();if(musicaTocava&&m)m.play().catch(()=>{});
+  musicaTocava=false;
+}
+[$('vObrigado'),$('vAstronauta')].forEach(v=>{v.addEventListener('ended',fecharVideo);v.addEventListener('error',fecharVideo);});
+$('fecharVideo').onclick=fecharVideo;
+ovVideo.addEventListener('click',e=>{if(e.target===ovVideo)fecharVideo();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharVideo();});
+// Ao voltar para a aba durante o vídeo, mantém a música de fundo parada.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&videoAtual)setTimeout(()=>{const m=musicaEl();if(videoAtual&&m)m.pause();},50);});
+// Astronauta flutuante abre o vídeo.
+const astroEl=document.querySelector('.hero .astro');
+if(astroEl){
+  astroEl.style.cursor='pointer';astroEl.setAttribute('role','button');astroEl.tabIndex=0;
+  astroEl.addEventListener('click',()=>abrirVideo('astronauta'));
+  astroEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirVideo('astronauta');}});
+  ['pointerenter','touchstart'].forEach(t=>astroEl.addEventListener(t,()=>prepararVideo('astronauta'),{once:true,passive:true}));
+}
+
 // ===== IMAGENS (nomes dos arquivos no GitHub) =====
 // Se alguma pasta tiver outro nome, ajuste aqui. Cada imagem é procurada primeiro na pasta e depois na raiz.
 const PASTAS={raiz:'',planetas:'Planetas/',outros:'Outros elementos/',icones:'Ícones/',fundo:'Fundo/'};
