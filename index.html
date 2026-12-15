@@ -625,41 +625,7 @@ async function iniciarImagens(){
 }
 carregar();
 iniciarImagens();
-
-// ===== MÚSICA DE FUNDO =====
-(function(){
-  const musica=$('musicaFundo'),botao=$('toggleMusica');
-  musica.volume=0.4; // 0 a 1
-  let desligadaPeloUsuario=false;
-  try{desligadaPeloUsuario=localStorage.getItem('musicaDesligada')==='1';}catch(e){}
-  const gatilhos=['pointerup','touchend','click','keydown'];
-  function rotulo(){botao.textContent=(desligadaPeloUsuario||musica.paused)?'🔇 Ligar música':'🔊 Desligar música';}
-  function removerGatilhos(){gatilhos.forEach(t=>document.removeEventListener(t,gatilho,true));}
-  function tocar(){
-    if(desligadaPeloUsuario)return;
-    const p=musica.play();
-    if(p&&p.then)p.then(removerGatilhos).catch(()=>{});
-  }
-  // Se o navegador bloquear o autoplay, começa no primeiro toque/clique na página.
-  function gatilho(e){if(e.target.closest&&e.target.closest('#toggleMusica'))return;tocar();}
-  function alternar(){
-    if(musica.paused||desligadaPeloUsuario){
-      desligadaPeloUsuario=false;removerGatilhos();musica.play().catch(()=>{});
-    }else{
-      desligadaPeloUsuario=true;musica.pause();
-    }
-    try{localStorage.setItem('musicaDesligada',desligadaPeloUsuario?'1':'0');}catch(e){}
-    rotulo();
-  }
-  botao.addEventListener('click',alternar);
-  botao.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar();}});
-  musica.addEventListener('play',rotulo);musica.addEventListener('pause',rotulo);
-  // Pausa quando a aba/app vai para segundo plano e retoma ao voltar.
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)musica.pause();else tocar();});
-  if(desligadaPeloUsuario){rotulo();return;}
-  gatilhos.forEach(t=>document.addEventListener(t,gatilho,true));
-  tocar();rotulo();
-})();
 </script>
+<script src="musica.js"></script>
 </body>
 </html>
