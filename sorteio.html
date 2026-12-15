@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sorteio · Chá de Fralda do Peter</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="Fundo/17_fundo_espacial_sorteio_1080x1920.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:ital,wght@0,400;0,600;1,600;1,800&display=swap" rel="stylesheet">
 <style>
@@ -102,10 +104,15 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 .chao{position:relative;overflow:hidden;margin:-26px -14px 0;pointer-events:none;z-index:-1}
 .terra{display:block;position:relative;left:50%;width:min(135vw,900px);max-width:none;height:auto;transform:translateX(-50%)}
 .musica-toggle{position:fixed;right:12px;top:12px;z-index:50;padding:7px 12px;border-radius:999px;font:600 .72rem 'Poppins',sans-serif;color:#fff;background:rgba(8,14,52,.72);border:1px solid rgba(98,231,255,.5);cursor:pointer;user-select:none;text-decoration:none}
+#carregando{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:14px;background:#070a24;color:var(--cyan);font:600 .8rem 'Orbitron',sans-serif;letter-spacing:2px;transition:opacity .5s}
+#carregando.ok{opacity:0;pointer-events:none}
+#carregando i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(98,231,255,.25);border-top-color:var(--cyan);animation:giro 1s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.luz{animation:none}}
 </style>
 </head>
 <body>
+<div id="carregando"><i></i><span>PREPARANDO A MISSÃO</span></div>
 <main>
   <a class="back" href="index.html">← Voltar para os planetas</a>
 
@@ -167,18 +174,32 @@ const URLS={};
 const $=id=>document.getElementById(id);
 const reduz=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function testarImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});}
+function semImg(k){document.querySelectorAll('[data-img="'+k+'"]').forEach(el=>{el.style.display='none';});}
+function aplicarImg(k){
+  const u=URLS[k];
+  document.querySelectorAll('[data-img="'+k+'"]').forEach(el=>{el.src=u;});
+  document.querySelectorAll('[data-bg="'+k+'"]').forEach(el=>{el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');});
+  if(k==='fundo')document.documentElement.style.setProperty('--img-fundo','url("'+u+'")');
+  if(k==='esfera')$('orbit').classList.add('tem-img');
+  if(k==='mao')$('mao').innerHTML='<img class="ico" src="'+u+'" alt="">';
+}
+// Cada imagem é aplicada assim que fica pronta (não espera as outras).
 async function resolverImg(k){
   const [p,f]=ARQ[k];
   const cand=[PASTAS[p]+f,f,...Object.values(PASTAS).map(x=>x+f)];
-  for(const c of [...new Set(cand)]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;return;}}
+  for(const c of [...new Set(cand)]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;aplicarImg(k);return;}}
+  semImg(k);
 }
-async function iniciarImagens(){
-  await Promise.all(Object.keys(ARQ).map(resolverImg));
-  document.querySelectorAll('[data-img]').forEach(el=>{const u=URLS[el.dataset.img];if(u)el.src=u;else el.style.display='none';});
-  document.querySelectorAll('[data-bg]').forEach(el=>{const u=URLS[el.dataset.bg];if(u){el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');}});
-  if(URLS.fundo)document.documentElement.style.setProperty('--img-fundo','url("'+URLS.fundo+'")');
-  if(URLS.esfera)$('orbit').classList.add('tem-img');
-  if(URLS.mao)$('mao').innerHTML='<img class="ico" src="'+URLS.mao+'" alt="">';
+function esconderCarregando(){
+  const c=$('carregando');if(!c||c.classList.contains('ok'))return;
+  c.classList.add('ok');setTimeout(()=>c.remove(),600);
+}
+function iniciarImagens(){
+  // Imagens principais (fundo, painéis, botão, esfera) liberam a tela; as demais entram depois.
+  const principais=['fundo','painelTitulo','painelSec','painelInfo','botao','esfera'];
+  const todas={};Object.keys(ARQ).forEach(k=>{todas[k]=resolverImg(k);});
+  const limite=new Promise(r=>setTimeout(r,4000));
+  Promise.race([Promise.all(principais.map(k=>todas[k])),limite]).then(esconderCarregando);
 }
 
 // ===== SORTEIO =====
