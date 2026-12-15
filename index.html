@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -77,6 +76,7 @@ main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 145px}
 .num:not(.ocupado)::before{content:"";position:absolute;left:-8%;top:27%;width:116%;height:43%;border:2px solid rgba(226,246,255,.55);border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 5px rgba(255,255,255,.2);pointer-events:none}
 .num:not(.ocupado)::after{content:"";position:absolute;width:7px;height:5px;left:27%;top:62%;border-radius:50%;background:rgba(20,35,90,.23);box-shadow:12px -24px 0 -1px rgba(255,255,255,.18);pointer-events:none}
 .num.selecionado::before{border-color:rgba(255,255,255,.9)}
+
 .num.selecionado{border:3px solid #fff;background:radial-gradient(circle at 32% 25%,#fff2b7,#ffad4f 55%,#b95b23);color:#251332;transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,230,166,.22),0 0 22px rgba(255,178,82,.62)}
 .selection-box{position:fixed;z-index:9;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100% - 24px));margin:0;padding:15px;border:1px solid rgba(255,190,104,.45);border-radius:17px;background:linear-gradient(135deg,rgba(67,48,103,.94),rgba(20,29,76,.96));box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .selection-info{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
@@ -196,7 +196,6 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
 .admin-foot .resumo{font-size:.73rem;margin:0 0 6px;line-height:1.5}
 .admin-foot .btns{margin-top:8px}
 </style>
-
 <style>
 body{background:#070a24}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -224,6 +223,7 @@ header:before{display:none}
 .ico{width:36px;height:36px;object-fit:contain;flex:none}
 .passo.neon{display:grid;grid-template-columns:34px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:12px;margin-bottom:14px;font-size:.8rem;line-height:1.5}
 .passo .ico{width:34px;height:34px}
+.passo:before{display:none}
 .passo-txt b:first-child{display:block;color:var(--cyan);font-size:1rem;margin-bottom:2px}
 .passo-txt b.in{color:var(--gold)}
 .passo .fralda{width:64px;height:auto;object-fit:contain}
@@ -243,42 +243,8 @@ header:before{display:none}
 .num.pl.selecionado{background:var(--pl) center/contain no-repeat;border:0;color:#fff;box-shadow:none;transform:scale(1.12);filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px #ffd36b) brightness(1.15)}
 .boa-sorte{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;padding:11px;border-radius:999px;font:italic 600 .95rem 'Poppins',sans-serif;color:#fff}
 .boa-sorte .ico{width:28px;height:28px}
-
-/* CONTROLE DA MÚSICA */
-.music-control{
-  position:fixed;
-  right:16px;
-  bottom:calc(165px + env(safe-area-inset-bottom));
-  z-index:30;
-  width:48px;
-  height:48px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid rgba(98,231,255,.5);
-  border-radius:50%;
-  background:linear-gradient(135deg,#214c8b,#222569);
-  color:white;
-  font-size:23px;
-  cursor:pointer;
-  box-shadow:0 4px 16px rgba(0,0,0,.4);
-  transition:transform .2s,background .2s;
-}
-.music-control:hover{transform:scale(1.08)}
-.music-control.playing{
-  background:linear-gradient(135deg,#ed642d,#ffad68);
-}
-@media(max-width:480px){
-  .music-control{
-    right:12px;
-    bottom:calc(165px + env(safe-area-inset-bottom));
-    width:44px;
-    height:44px;
-  }
-}
 </style>
 </head>
-
 <body>
 <header>
   <img class="saturno" data-img="saturno" alt="" aria-hidden="true">
@@ -300,7 +266,6 @@ header:before{display:none}
     <div class="passo-txt"><b>Como funciona:</b> toque em um planeta disponível, preencha seus dados e escolha se vai contribuir com <b class="in">fraldas</b> ou <b class="in">pagamento</b>. Você concorre ao sorteio! <img class="tr" data-img="trofeu" alt=""></div>
     <img class="fralda" data-img="fralda" alt="">
   </div>
-
   <section class="status-card neon" aria-live="polite">
     <div class="status-top">
       <img class="ico" data-img="grupo" alt="">
@@ -311,12 +276,10 @@ header:before{display:none}
       <div id="progressFill"></div>
     </div>
   </section>
-
   <section class="grade-panel neon">
     <div class="grade-top"><img class="ico" data-img="reservado" alt=""><strong>ESCOLHA SEU PLANETA</strong><span>Toque em um número livre</span><img class="ico" data-img="mao" alt=""></div>
     <div id="grade">Carregando...</div>
   </section>
-
   <section id="selecaoBox" class="selection-box" style="display:none" aria-live="polite">
     <div class="selection-info">
       <strong id="qtdSelecionados">0 números selecionados</strong>
@@ -327,19 +290,11 @@ header:before{display:none}
       <button type="button" class="p" id="continuarSelecao">Continuar</button>
     </div>
   </section>
-
   <div class="legenda"><span>🪐 Disponível</span><span>✨ Selecionado</span><span><i class="mini-rocket"></i> Reservado</span></div>
-  <div class="boa-sorte neon"><img class="ico" data-img="estrela" alt=""> Boa sorte nessa missão!</div>
+<div class="boa-sorte neon"><img class="ico" data-img="estrela" alt=""> Boa sorte nessa missão!</div>
 </main>
 
 <footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a></footer>
-
-<!-- MÚSICA DE FUNDO -->
-<audio id="bgMusic" loop preload="none">
-  <source src="audio/musica.mp3" type="audio/mpeg">
-</audio>
-<button id="musicToggle" class="music-control" type="button"
-        aria-label="Iniciar música" title="Iniciar música">♫</button>
 
 <div class="overlay" id="ovForm">
   <div class="box">
@@ -352,14 +307,12 @@ header:before{display:none}
       <input id="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999">
       <label>Como vai contribuir?</label>
       <select id="forma"><option value="Fraldas">Fraldas</option><option value="Pagamento">Pagamento (Pix)</option></select>
-
       <div id="areaFralda" class="conditional show">
         <label for="tamanho">Qual tamanho de fralda pretende levar?</label>
         <select id="tamanho"><option value="">Selecione o tamanho</option><option value="P">P</option><option value="M">M</option><option value="G">G</option></select>
         <div id="quotaInfo" class="field-note">Selecione um tamanho para consultar a disponibilidade.</div>
         <div id="quotaAviso" class="notice"></div>
       </div>
-
       <div id="areaPix" class="conditional">
         <label for="valorPix">Qual valor gostaria de contribuir?</label>
         <input id="valorPix" type="text" inputmode="decimal" placeholder="Ex.: 50,00">
@@ -370,11 +323,9 @@ header:before{display:none}
           <button type="button" class="s" id="copiarPix" style="width:100%">Copiar chave Pix</button>
         </div>
       </div>
-
       <div id="msg"></div>
       <div class="btns"><button class="s" id="cancelar">Cancelar</button><button class="p" id="confirmar">Reservar</button></div>
     </div>
-
     <div id="okArea" class="ok" style="display:none">
       <div class="big"><i class="mini-rocket" style="width:1em;height:1em"></i></div>
       <h2>Tripulação confirmada!</h2>
@@ -391,7 +342,6 @@ header:before{display:none}
       <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"><div id="msgAdmin"></div>
       <div class="btns"><button class="s" id="fecharAdmin1">Fechar</button><button class="p" id="entrarAdmin">Entrar</button></div>
     </div>
-
     <div id="painelAdmin">
       <section id="viewLista" class="view on">
         <div class="admin-top"><h2>Reservas</h2><button type="button" class="icon-btn" id="abrirConfig">⚙️ Configurações</button></div>
@@ -409,7 +359,6 @@ header:before{display:none}
           <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
         </div>
       </section>
-
       <section id="viewConfig" class="view cfg">
         <div class="admin-top"><h2>Configurações</h2></div>
         <div class="admin-card">
@@ -437,47 +386,27 @@ header:before{display:none}
 const API_URL = 'https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTWGS2TRBHIBUJxF47kaFPlh6AkHtqNJctoHH8AjOeLaMsg/exec';
 const TOTAL = 100;
 const BEBE = 'Peter';
-const DATA_EVENTO = '';
-const LOCAL_EVENTO = '';
+const DATA_EVENTO = '';   // ex.: '📅 20/01/2027 às 15h'
+const LOCAL_EVENTO = '';  // ex.: '📍 Salão de festas, Rua X, 123'
 // ========================
-
 const $ = id => document.getElementById(id);
 let ocupados=[], escolhidos=[], dadosAdmin=[], distribuicao={P:{meta:20,usadas:0,restantes:20,percentual:100},M:{meta:40,usadas:0,restantes:40,percentual:100},G:{meta:40,usadas:0,restantes:40,percentual:100}}, chavePix='', adminSenha='';
-
 $('nomeBebe').textContent=BEBE;
 $('info').innerHTML=[DATA_EVENTO?'<span class="info-item">'+esc(DATA_EVENTO)+'</span>':'',LOCAL_EVENTO?'<span class="info-item">'+esc(LOCAL_EVENTO)+'</span>':''].filter(Boolean).join('');
-
 function dinheiro(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function parseValor(v){return Number(String(v||'').trim().replace(/\./g,'').replace(',','.'));}
-
 async function getPublico(){const r=await fetch(API_URL);return await r.json();}
-
 async function carregar(){
-  try{
-    const j=await getPublico();
-    if(!j.ok)throw new Error(j.erro||'Falha');
-    ocupados=(j.ocupados||[]).map(Number);
-    distribuicao=j.distribuicao||distribuicao;
-    chavePix=j.pixKey||'';
-  }catch(e){
-    $('grade').textContent='Erro ao carregar. Tente novamente.';
-    return;
-  }
-  desenhar();
-  atualizarQuota();
+  try{const j=await getPublico();if(!j.ok)throw new Error(j.erro||'Falha');ocupados=(j.ocupados||[]).map(Number);distribuicao=j.distribuicao||distribuicao;chavePix=j.pixKey||'';}
+  catch(e){$('grade').textContent='Erro ao carregar. Tente novamente.';return;}
+  desenhar();atualizarQuota();
 }
-
 function desenhar(){
-  const g=$('grade');
-  g.innerHTML='';
+  const g=$('grade');g.innerHTML='';
   for(let i=1;i<=TOTAL;i++){
     const b=document.createElement('button'),oc=ocupados.includes(i),sel=escolhidos.includes(i);
     b.className='num c'+(i%3)+(oc?' ocupado':'')+(sel?' selecionado':'');
-    const urlPl=URLS[CORES[i%6]];
-    if(urlPl&&!oc){
-      b.classList.add('pl');
-      b.style.setProperty('--pl','url("'+urlPl+'")');
-    }
+    const urlPl=URLS[CORES[i%6]];if(urlPl&&!oc){b.classList.add('pl');b.style.setProperty('--pl','url("'+urlPl+'")');}
     b.textContent=i;
     b.setAttribute('aria-label','Número '+i+(oc?', reservado':sel?', selecionado':' disponível'));
     b.setAttribute('aria-pressed',sel?'true':'false');
@@ -489,7 +418,6 @@ function desenhar(){
   $('progressFill').style.width=Math.min(100,(ocupados.length/TOTAL)*100)+'%';
   atualizarSelecao();
 }
-
 function alternarNumero(n){
   if(ocupados.includes(n))return;
   if(escolhidos.includes(n))escolhidos=escolhidos.filter(x=>x!==n);
@@ -497,7 +425,6 @@ function alternarNumero(n){
   escolhidos.sort((a,b)=>a-b);
   desenhar();
 }
-
 function atualizarSelecao(){
   const box=$('selecaoBox');
   box.style.display=escolhidos.length?'block':'none';
@@ -505,188 +432,74 @@ function atualizarSelecao(){
   $('listaSelecionados').textContent=escolhidos.length?'Números: '+escolhidos.join(', '):'';
   $('continuarSelecao').textContent='Continuar com '+escolhidos.length+' '+(escolhidos.length===1?'número':'números');
 }
-
 $('limparSelecao').onclick=()=>{escolhidos=[];desenhar();};
 $('continuarSelecao').onclick=()=>{if(escolhidos.length)abrirForm(escolhidos.slice());};
-
 function abrirForm(lista){
   escolhidos=Array.isArray(lista)?lista.slice():[lista];
   $('numEscolhido').textContent=escolhidos.join(', ');
   $('resumoSelecao').textContent=escolhidos.length+' '+(escolhidos.length===1?'número será reservado':'números serão reservados')+' com um único cadastro.';
-  $('msg').textContent='';
-  $('nome').value='';
-  $('telefone').value='';
-  $('forma').value='Fraldas';
-  $('tamanho').value='';
-  $('valorPix').value='';
-  $('areaFralda').classList.add('show');
-  $('areaPix').classList.remove('show');
+  $('msg').textContent='';$('nome').value='';$('telefone').value='';
+  $('forma').value='Fraldas';$('tamanho').value='';$('valorPix').value='';
+  $('areaFralda').classList.add('show');$('areaPix').classList.remove('show');
   $('chavePixTexto').textContent=chavePix||'A chave Pix ainda não foi cadastrada. Entre em contato com a organização.';
-  $('formArea').style.display='block';
-  $('okArea').style.display='none';
-  $('ovForm').classList.add('on');
-  atualizarQuota();
+  $('formArea').style.display='block';$('okArea').style.display='none';
+  $('ovForm').classList.add('on');atualizarQuota();
 }
-
 function fecharForm(){$('ovForm').classList.remove('on');}
-$('cancelar').onclick=fecharForm;
-$('fecharOk').onclick=fecharForm;
-
-$('forma').onchange=()=>{
-  const pix=$('forma').value==='Pagamento';
-  $('areaPix').classList.toggle('show',pix);
-  $('areaFralda').classList.toggle('show',!pix);
-  $('msg').textContent='';
-};
-
+$('cancelar').onclick=fecharForm;$('fecharOk').onclick=fecharForm;
+$('forma').onchange=()=>{const pix=$('forma').value==='Pagamento';$('areaPix').classList.toggle('show',pix);$('areaFralda').classList.toggle('show',!pix);$('msg').textContent='';};
 function atualizarQuota(){
-  const t=$('tamanho').value;
-  if(!t)return;
+  const t=$('tamanho').value;if(!t)return;
   const d=distribuicao[t]||{meta:0,usadas:0,restantes:0,percentual:0};
   const quantidade=escolhidos.length||1;
   $('quotaInfo').innerHTML='<div class="quota-line"><span>Tamanho '+t+' · '+d.usadas+'/'+d.meta+' reservadas</span><b>'+d.percentual+'% da cota restante</b></div><div class="quota-track"><div class="quota-fill" style="width:'+Math.max(0,Math.min(100,d.percentual))+'%"></div></div><div class="field-note">Ainda disponíveis: '+d.restantes+' reserva(s) do tamanho '+t+'. Você selecionou '+quantidade+' número(s).</div>';
   const outros=['P','M','G'].filter(x=>x!==t&&(distribuicao[x]?.restantes||0)>0);
-  if(d.restantes<quantidade){
-    $('quotaAviso').textContent=outros.length?'Não há quantidade suficiente da meta para '+quantidade+' número(s) no tamanho '+t+'. Ainda há disponibilidade nos tamanhos: '+outros.map(x=>x+' ('+distribuicao[x].restantes+')').join(', ')+'. Reduza a quantidade ou escolha outro tamanho.':'A quantidade disponível para o tamanho '+t+' é insuficiente, e as metas dos outros tamanhos já foram atingidas.';
-  }else if(d.restantes<=2){
-    $('quotaAviso').textContent='Atenção: restam apenas '+d.restantes+' reserva(s) na meta do tamanho '+t+'.';
-  }else{
-    $('quotaAviso').textContent='';
-  }
+  if(d.restantes<quantidade){$('quotaAviso').textContent=outros.length?'Não há quantidade suficiente da meta para '+quantidade+' número(s) no tamanho '+t+'. Ainda há disponibilidade nos tamanhos: '+outros.map(x=>x+' ('+distribuicao[x].restantes+')').join(', ')+'. Reduza a quantidade ou escolha outro tamanho.':'A quantidade disponível para o tamanho '+t+' é insuficiente, e as metas dos outros tamanhos já foram atingidas.';}
+  else if(d.restantes<=2){$('quotaAviso').textContent='Atenção: restam apenas '+d.restantes+' reserva(s) na meta do tamanho '+t+'.';}
+  else $('quotaAviso').textContent='';
 }
-
 $('tamanho').onchange=atualizarQuota;
-
-$('copiarPix').onclick=async()=>{
-  if(!chavePix){
-    $('msg').textContent='A organização ainda não cadastrou a chave Pix.';
-    return;
-  }
-  try{
-    await navigator.clipboard.writeText(chavePix);
-    $('copiarPix').textContent='Chave copiada!';
-    setTimeout(()=>$('copiarPix').textContent='Copiar chave Pix',1800);
-  }catch(e){
-    $('msg').textContent='Não foi possível copiar. Selecione e copie a chave manualmente.';
-  }
-};
-
+$('copiarPix').onclick=async()=>{if(!chavePix){$('msg').textContent='A organização ainda não cadastrou a chave Pix.';return;}try{await navigator.clipboard.writeText(chavePix);$('copiarPix').textContent='Chave copiada!';setTimeout(()=>$('copiarPix').textContent='Copiar chave Pix',1800);}catch(e){$('msg').textContent='Não foi possível copiar. Selecione e copie a chave manualmente.';}};
 $('confirmar').onclick=async()=>{
-  const nome=$('nome').value.trim();
-  const telefone=$('telefone').value.trim();
-  const forma=$('forma').value;
-  const tamanho=$('tamanho').value;
-  const valorPix=parseValor($('valorPix').value);
-
+  const nome=$('nome').value.trim(),telefone=$('telefone').value.trim(),forma=$('forma').value,tamanho=$('tamanho').value,valorPix=parseValor($('valorPix').value);
   if(!escolhidos.length){$('msg').textContent='Selecione pelo menos um número.';return;}
   if(nome.length<3||telefone.replace(/\D/g,'').length<10){$('msg').textContent='Preencha nome e telefone corretamente.';return;}
   if(forma==='Fraldas'&&!tamanho){$('msg').textContent='Selecione o tamanho da fralda.';return;}
-  if(forma==='Fraldas'&&(distribuicao[tamanho]?.restantes||0)<escolhidos.length){
-    atualizarQuota();
-    $('msg').textContent=$('quotaAviso').textContent||'Não há quantidade suficiente desse tamanho. Escolha outro.';
-    return;
-  }
-  if(forma==='Pagamento'&&(!Number.isFinite(valorPix)||valorPix<=0)){
-    $('msg').textContent='Informe um valor válido para sua contribuição.';
-    return;
-  }
-
-  $('confirmar').disabled=true;
-  $('msg').textContent='Reservando '+escolhidos.length+' número(s)...';
-
+  if(forma==='Fraldas'&&(distribuicao[tamanho]?.restantes||0)<escolhidos.length){atualizarQuota();$('msg').textContent=$('quotaAviso').textContent||'Não há quantidade suficiente desse tamanho. Escolha outro.';return;}
+  if(forma==='Pagamento'&&(!Number.isFinite(valorPix)||valorPix<=0)){$('msg').textContent='Informe um valor válido para sua contribuição.';return;}
+  $('confirmar').disabled=true;$('msg').textContent='Reservando '+escolhidos.length+' número(s)...';
   try{
-    const r=await fetch(API_URL,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({
-        acao:'reservarLote',
-        numeros:escolhidos,
-        nome,
-        telefone,
-        forma,
-        tamanho:forma==='Fraldas'?tamanho:'',
-        valor:forma==='Pagamento'?valorPix:''
-      })
-    });
+    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'reservarLote',numeros:escolhidos,nome,telefone,forma,tamanho:forma==='Fraldas'?tamanho:'',valor:forma==='Pagamento'?valorPix:''})});
     const j=await r.json();
-
     if(j.ok){
       const lista=escolhidos.join(', ');
       $('okTxt').textContent=(escolhidos.length===1?'Número ':'Números ')+lista+' reservado(s) para '+nome.split(' ')[0]+'! Sua participação está registrada. Obrigado por embarcar nessa missão com o '+BEBE+' 💙';
-      $('formArea').style.display='none';
-      $('okArea').style.display='block';
-      $('nome').value='';
-      $('telefone').value='';
-      escolhidos=[];
-      await carregar();
+      $('formArea').style.display='none';$('okArea').style.display='block';$('nome').value='';$('telefone').value='';
+      escolhidos=[];await carregar();
     }else{
       $('msg').textContent=j.erro||'Não foi possível reservar.';
       if(j.distribuicao){distribuicao=j.distribuicao;atualizarQuota();}
-      if(j.ocupados){
-        ocupados=j.ocupados.map(Number);
-        escolhidos=escolhidos.filter(n=>!ocupados.includes(n));
-        desenhar();
-      }
+      if(j.ocupados){ocupados=j.ocupados.map(Number);escolhidos=escolhidos.filter(n=>!ocupados.includes(n));desenhar();}
     }
-  }catch(e){
-    $('msg').textContent='Erro de conexão. Tente novamente.';
-  }
+  }catch(e){$('msg').textContent='Erro de conexão. Tente novamente.';}
   $('confirmar').disabled=false;
 };
-
 $('abrirAdmin').onclick=()=>{$('ovAdmin').classList.add('on');};
-
-function mostrarView(v){
-  $('viewLista').classList.toggle('on',v==='Lista');
-  $('viewConfig').classList.toggle('on',v==='Config');
-}
-
-function fecharAdmin(){
-  $('ovAdmin').classList.remove('on');
-  $('boxAdmin').classList.remove('logado');
-  $('senha').value='';
-  adminSenha='';
-  dadosAdmin=[];
-  mostrarView('Lista');
-}
-
-$('fecharAdmin1').onclick=fecharAdmin;
-$('fecharAdmin2').onclick=fecharAdmin;
-
+function mostrarView(v){$('viewLista').classList.toggle('on',v==='Lista');$('viewConfig').classList.toggle('on',v==='Config');}
+function fecharAdmin(){$('ovAdmin').classList.remove('on');$('boxAdmin').classList.remove('logado');$('senha').value='';adminSenha='';dadosAdmin=[];mostrarView('Lista');}
+$('fecharAdmin1').onclick=fecharAdmin;$('fecharAdmin2').onclick=fecharAdmin;
 async function entrarNaAdministracao(){
-  $('msgAdmin').textContent='Verificando...';
-  const senha=$('senha').value;
-  try{
-    const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));
-    const j=await r.json();
-    if(!j.ok){$('msgAdmin').textContent=j.erro;return;}
-    adminSenha=senha;
-    dadosAdmin=j.dados||[];
-    $('pixAdmin').value=j.pixKey||'';
-    $('boxAdmin').classList.add('logado');
-    $('msgAdmin').textContent='';
-    listar();
-  }catch(e){
-    $('msgAdmin').textContent='Erro de conexão.';
-  }
+  $('msgAdmin').textContent='Verificando...';const senha=$('senha').value;
+  try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));const j=await r.json();if(!j.ok){$('msgAdmin').textContent=j.erro;return;}adminSenha=senha;dadosAdmin=j.dados||[];$('pixAdmin').value=j.pixKey||'';$('boxAdmin').classList.add('logado');$('msgAdmin').textContent='';listar();}
+  catch(e){$('msgAdmin').textContent='Erro de conexão.';}
 }
-
 $('entrarAdmin').onclick=entrarNaAdministracao;
-$('senha').addEventListener('keydown',e=>{
-  if(e.key==='Enter'){
-    e.preventDefault();
-    entrarNaAdministracao();
-  }
-});
+$('senha').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();entrarNaAdministracao();}});
 
 function concl(d){return (d.pagamento||'Pendente')!=='Pendente';}
 function quadrado(n,t){return '<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';}
-
 function listar(){
-  const q=$('busca').value.toLowerCase().trim();
-  const sit=$('filtroPagamento').value;
-  const ord=$('ordem').value;
-
+  const q=$('busca').value.toLowerCase().trim(),sit=$('filtroPagamento').value,ord=$('ordem').value;
   const f=dadosAdmin.filter(d=>{
     const txt=(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+(d.pagamento||'Pendente')).toLowerCase();
     if(q&&!txt.includes(q))return false;
@@ -694,7 +507,6 @@ function listar(){
     if(sit==='Concluido'&&!concl(d))return false;
     return true;
   });
-
   f.sort((a,b)=>{
     const n=Number(a.numero)-Number(b.numero);
     if(ord==='nome')return String(a.nome).localeCompare(String(b.nome),'pt-BR')||n;
@@ -702,274 +514,110 @@ function listar(){
     if(ord==='concluidos')return (concl(b)-concl(a))||n;
     return n;
   });
-
-  const fr=dadosAdmin.filter(d=>d.forma==='Fraldas');
-  const px=dadosAdmin.filter(d=>d.forma==='Pagamento');
+  const fr=dadosAdmin.filter(d=>d.forma==='Fraldas'),px=dadosAdmin.filter(d=>d.forma==='Pagamento');
   const totalPix=px.reduce((s,d)=>s+Number(d.valor||0),0);
-  const pagos=px.filter(concl).length;
-  const entregues=fr.filter(concl).length;
-  const pend=dadosAdmin.length-pagos-entregues;
-
+  const pagos=px.filter(concl).length,entregues=fr.filter(concl).length,pend=dadosAdmin.length-pagos-entregues;
   $('resumoTamanhos').innerHTML=['P','M','G'].map(t=>quadrado(fr.filter(d=>d.tamanho===t).length,'Fraldas '+t)).join('')+quadrado(px.length,'Via Pix');
   $('resumo').textContent=dadosAdmin.length+' reservas · '+fr.length+' com fraldas · '+dinheiro(totalPix)+' em Pix · '+pagos+' pagos · '+entregues+' entregues · '+pend+' pendentes';
-
   $('lista').innerHTML=f.length?f.map(d=>{
     const n=Number(d.numero),pg=d.pagamento||'Pendente',ok=pg!=='Pendente';
     const det=d.forma==='Fraldas'?'Fralda · '+(d.tamanho||'—'):'Pix'+(d.valor?' · '+dinheiro(d.valor):'');
     return '<div class="linha" data-num="'+n+'"><div class="l-num">'+n+'</div><div class="l-main"><div class="l-nome">'+esc(d.nome)+'</div><div class="l-tel">'+esc(d.telefone)+'</div></div><div class="l-dir"><button type="button" class="pill '+(ok?'ok':'pend')+'" data-num="'+n+'">'+esc(pg)+'</button><span class="l-det">'+esc(det)+'</span></div></div>';
   }).join(''):'<div class="vazio">Nenhuma reserva encontrada.</div>';
 }
+$('busca').oninput=listar;$('filtroPagamento').onchange=listar;$('ordem').onchange=listar;
 
-$('busca').oninput=listar;
-$('filtroPagamento').onchange=listar;
-$('ordem').onchange=listar;
-
-async function postAdminRaw(payload){
-  try{
-    const r=await fetch(API_URL,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify(payload)
-    });
-    return await r.json();
-  }catch(e){
-    return {ok:false,erro:'Erro de conexão.'};
-  }
-}
-
+async function postAdminRaw(payload){try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return await r.json();}catch(e){return {ok:false,erro:'Erro de conexão.'};}}
 function msgPainel(t){$('msgAdminPainel').textContent=t||'';}
-
-async function recarregarAdmin(){
-  try{
-    const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(adminSenha));
-    const j=await r.json();
-    if(j.ok){dadosAdmin=j.dados||[];listar();}
-  }catch(e){}
-}
-
+async function recarregarAdmin(){try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(adminSenha));const j=await r.json();if(j.ok){dadosAdmin=j.dados||[];listar();}}catch(e){}}
 let fila=Promise.resolve();
 
 // Um toque na situação alterna Pendente <-> Pago (Pix) / Entregue (fraldas), sem confirmação.
 function alternar(num){
-  const d=dadosAdmin.find(x=>Number(x.numero)===num);
-  if(!d)return;
+  const d=dadosAdmin.find(x=>Number(x.numero)===num);if(!d)return;
   const novo=concl(d)?'Pendente':(d.forma==='Fraldas'?'Entregue':'Pago');
-  d.pagamento=novo;
-  listar();
-  msgPainel('');
+  d.pagamento=novo;listar();msgPainel('');
   fila=fila.then(async()=>{
     const j=await postAdminRaw({acao:'pagamento',numero:num,pagamento:novo,senha:adminSenha});
-    if(!j.ok){
-      msgPainel((j.erro||'Não foi possível salvar.')+' Atualizando a lista...');
-      await recarregarAdmin();
-    }
+    if(!j.ok){msgPainel((j.erro||'Não foi possível salvar.')+' Atualizando a lista...');await recarregarAdmin();}
   });
 }
-
 function pedirRemocao(num){
-  const d=dadosAdmin.find(x=>Number(x.numero)===num);
-  if(!d)return;
+  const d=dadosAdmin.find(x=>Number(x.numero)===num);if(!d)return;
   if(!confirm('Remover a reserva do número '+num+' ('+d.nome+') e liberar o número?'))return;
   fila=fila.then(async()=>{
     msgPainel('Removendo...');
     const j=await postAdminRaw({acao:'remover',numero:num,senha:adminSenha});
-    if(j.ok){
-      dadosAdmin=dadosAdmin.filter(x=>Number(x.numero)!==num);
-      listar();
-      msgPainel(j.mensagem||'Reserva removida.');
-      carregar();
-    }else{
-      msgPainel(j.erro||'Não foi possível remover.');
-      await recarregarAdmin();
-    }
+    if(j.ok){dadosAdmin=dadosAdmin.filter(x=>Number(x.numero)!==num);listar();msgPainel(j.mensagem||'Reserva removida.');carregar();}
+    else{msgPainel(j.erro||'Não foi possível remover.');await recarregarAdmin();}
   });
 }
 
 // Toque curto na situação = alterna; toque longo na reserva = remover.
 (function(){
-  const lista=$('lista');
-  let timer=null,disparou=false,x0=0,y0=0;
-
-  function limpar(){
-    clearTimeout(timer);
-    lista.querySelectorAll('.segurando').forEach(el=>el.classList.remove('segurando'));
-  }
-
+  const lista=$('lista');let timer=null,disparou=false,x0=0,y0=0;
+  function limpar(){clearTimeout(timer);lista.querySelectorAll('.segurando').forEach(el=>el.classList.remove('segurando'));}
   lista.addEventListener('pointerdown',e=>{
-    const row=e.target.closest('.linha');
-    if(!row)return;
-    disparou=false;
-    x0=e.clientX;
-    y0=e.clientY;
-    clearTimeout(timer);
-    row.classList.add('segurando');
-    timer=setTimeout(()=>{
-      disparou=true;
-      if(navigator.vibrate)navigator.vibrate(30);
-      pedirRemocao(Number(row.dataset.num));
-      limpar();
-    },650);
+    const row=e.target.closest('.linha');if(!row)return;
+    disparou=false;x0=e.clientX;y0=e.clientY;clearTimeout(timer);row.classList.add('segurando');
+    timer=setTimeout(()=>{disparou=true;if(navigator.vibrate)navigator.vibrate(30);pedirRemocao(Number(row.dataset.num));limpar();},650);
   });
-
-  lista.addEventListener('pointermove',e=>{
-    if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)limpar();
-  });
-
+  lista.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)limpar();});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>lista.addEventListener(t,limpar));
   lista.addEventListener('scroll',limpar);
   lista.addEventListener('contextmenu',e=>e.preventDefault());
-
   lista.addEventListener('click',e=>{
     if(disparou){disparou=false;return;}
-    const p=e.target.closest('.pill');
-    if(p)alternar(Number(p.dataset.num));
+    const p=e.target.closest('.pill');if(p)alternar(Number(p.dataset.num));
   });
 })();
 
 // Configurações
-$('abrirConfig').onclick=()=>{
-  $('msgConfig').textContent='';
-  mostrarView('Config');
-};
-
+$('abrirConfig').onclick=()=>{$('msgConfig').textContent='';mostrarView('Config');};
 $('voltarLista').onclick=()=>mostrarView('Lista');
-
 $('salvarPix').onclick=async()=>{
   $('msgConfig').textContent='Salvando...';
   const j=await postAdminRaw({acao:'salvarPix',pixKey:$('pixAdmin').value.trim(),senha:adminSenha});
-  if(j.ok){
-    chavePix=j.pixKey||'';
-    $('msgConfig').textContent='Chave Pix salva.';
-  }else{
-    $('msgConfig').textContent=j.erro||'Não foi possível salvar.';
-  }
+  if(j.ok){chavePix=j.pixKey||'';$('msgConfig').textContent='Chave Pix salva.';}else $('msgConfig').textContent=j.erro||'Não foi possível salvar.';
 };
-
 $('trocarSenha').onclick=async()=>{
-  const atual=$('senhaAtual').value||adminSenha;
-  const nova=$('senhaNova').value;
-  const nova2=$('senhaNova2').value;
-
-  if(nova.length<6){
-    $('msgConfig').textContent='A nova senha deve ter pelo menos 6 caracteres.';
-    return;
-  }
-  if(nova!==nova2){
-    $('msgConfig').textContent='As duas novas senhas não são iguais.';
-    return;
-  }
-
+  const atual=$('senhaAtual').value||adminSenha,nova=$('senhaNova').value,nova2=$('senhaNova2').value;
+  if(nova.length<6){$('msgConfig').textContent='A nova senha deve ter pelo menos 6 caracteres.';return;}
+  if(nova!==nova2){$('msgConfig').textContent='As duas novas senhas não são iguais.';return;}
   $('msgConfig').textContent='Salvando...';
   const j=await postAdminRaw({acao:'trocarSenha',senha:adminSenha,senhaAtual:atual,novaSenha:nova});
-
-  if(j&&j.ok){
-    adminSenha=nova;
-    $('senhaAtual').value='';
-    $('senhaNova').value='';
-    $('senhaNova2').value='';
-    $('msgConfig').textContent='Senha alterada com sucesso.';
-  }else{
-    $('msgConfig').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';
-  }
+  if(j&&j.ok){adminSenha=nova;$('senhaAtual').value='';$('senhaNova').value='';$('senhaNova2').value='';$('msgConfig').textContent='Senha alterada com sucesso.';}
+  else $('msgConfig').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';
 };
-
-function esc(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // ===== IMAGENS (nomes dos arquivos no GitHub) =====
+// Se alguma pasta tiver outro nome, ajuste aqui. Cada imagem é procurada primeiro na pasta e depois na raiz.
 const PASTAS={raiz:'',planetas:'Planetas/',outros:'Outros elementos/',icones:'Ícones/',fundo:'Fundo/'};
-
 const ARQ={
-  astronauta:['raiz','01_astronauta_joinha.png'],
-  foguete:['raiz','02_foguete_chama.png'],
-  reservado:['raiz','09_foguete_pequeno_reservado.png'],
-  roxo:['planetas','03_planeta_roxo.png'],
-  laranja:['planetas','04_planeta_laranja.png'],
-  azul:['planetas','05_planeta_azul.png'],
-  verde:['planetas','06_planeta_verde.png'],
-  vermelho:['planetas','07_planeta_vermelho.png'],
-  turquesa:['planetas','08_planeta_turquesa.png'],
-  fralda:['outros','10_fralda_anel.png'],
-  saturno:['outros','11_saturno_asteroides.png'],
-  info:['icones','12_icone_informacao.png'],
-  trofeu:['icones','13_icone_trofeu.png'],
-  mao:['icones','14_icone_maozinha.png'],
-  estrela:['icones','15_icone_estrela.png'],
-  grupo:['icones','16_icone_grupo.png'],
+  astronauta:['raiz','01_astronauta_joinha.png'],foguete:['raiz','02_foguete_chama.png'],reservado:['raiz','09_foguete_pequeno_reservado.png'],
+  roxo:['planetas','03_planeta_roxo.png'],laranja:['planetas','04_planeta_laranja.png'],azul:['planetas','05_planeta_azul.png'],
+  verde:['planetas','06_planeta_verde.png'],vermelho:['planetas','07_planeta_vermelho.png'],turquesa:['planetas','08_planeta_turquesa.png'],
+  fralda:['outros','10_fralda_anel.png'],saturno:['outros','11_saturno_asteroides.png'],
+  info:['icones','12_icone_informacao.png'],trofeu:['icones','13_icone_trofeu.png'],mao:['icones','14_icone_maozinha.png'],
+  estrela:['icones','15_icone_estrela.png'],grupo:['icones','16_icone_grupo.png'],
   fundo:['fundo','17_fundo_espacial_1080x1920.jpg']
 };
-
 const CORES=['roxo','laranja','azul','verde','vermelho','turquesa'];
 const URLS={};
-
-function testarImg(u){
-  return new Promise(r=>{
-    const i=new Image();
-    i.onload=()=>r(true);
-    i.onerror=()=>r(false);
-    i.src=u;
-  });
-}
-
+function testarImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});}
 async function resolverImg(k){
   const [p,f]=ARQ[k];
-  for(const c of [PASTAS[p]+f,f]){
-    const u=new URL(encodeURI(c),location.href).href;
-    if(await testarImg(u)){
-      URLS[k]=u;
-      return;
-    }
-  }
+  for(const c of [PASTAS[p]+f,f]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;return;}}
 }
-
 async function iniciarImagens(){
   await Promise.all(Object.keys(ARQ).map(resolverImg));
-  document.querySelectorAll('img[data-img]').forEach(el=>{
-    const u=URLS[el.dataset.img];
-    if(u)el.src=u;
-    else el.style.display='none';
-  });
-
+  document.querySelectorAll('img[data-img]').forEach(el=>{const u=URLS[el.dataset.img];if(u)el.src=u;else el.style.display='none';});
   const root=document.documentElement.style;
   if(URLS.fundo)root.setProperty('--img-fundo','url("'+URLS.fundo+'")');
   if(URLS.reservado)root.setProperty('--rocket','url("'+URLS.reservado+'")');
   if(!URLS.astronauta)document.querySelector('.hero').classList.add('sem-astro');
   if(document.querySelector('#grade .num'))desenhar();
 }
-
-// ===== CONTROLE DA MÚSICA =====
-const bgMusic=$('bgMusic');
-const musicToggle=$('musicToggle');
-
-function atualizarBotaoMusica(){
-  const tocando=!bgMusic.paused;
-  musicToggle.textContent=tocando?'Ⅱ':'♫';
-  musicToggle.classList.toggle('playing',tocando);
-  musicToggle.title=tocando?'Parar música':'Iniciar música';
-  musicToggle.setAttribute('aria-label',tocando?'Parar música':'Iniciar música');
-}
-
-musicToggle.addEventListener('click',async()=>{
-  if(bgMusic.paused){
-    try{
-      await bgMusic.play();
-    }catch(erro){
-      alert('Não foi possível iniciar a música. Verifique se o arquivo audio/musica.mp3 está no GitHub.');
-    }
-  }else{
-    bgMusic.pause();
-  }
-  atualizarBotaoMusica();
-});
-
-bgMusic.addEventListener('play',atualizarBotaoMusica);
-bgMusic.addEventListener('pause',atualizarBotaoMusica);
-
-// Tenta iniciar automaticamente. O navegador pode exigir interação do visitante.
-bgMusic.play().then(atualizarBotaoMusica).catch(atualizarBotaoMusica);
-// ===== FIM DO CONTROLE DA MÚSICA =====
-
 carregar();
 iniciarImagens();
 </script>
