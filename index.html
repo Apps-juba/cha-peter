@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chá de Fralda do Peter</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="Fundo/17_fundo_espacial_1080x1920.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:ital,wght@0,400;0,600;1,600;1,800&display=swap" rel="stylesheet">
 
@@ -247,8 +249,15 @@ header:before{display:none}
 <style>
 .musica-toggle{margin-left:16px}
 </style>
+<style>
+#carregando{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:14px;background:#070a24;color:#62e7ff;font:600 .8rem 'Orbitron',sans-serif;letter-spacing:2px;transition:opacity .5s}
+#carregando.ok{opacity:0;pointer-events:none}
+#carregando i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(98,231,255,.25);border-top-color:#62e7ff;animation:giro 1s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
+<div id="carregando"><i></i><span>PREPARANDO A MISSÃO</span></div>
 <header>
   <img class="saturno" data-img="saturno" alt="" aria-hidden="true">
   <div class="hero">
@@ -610,18 +619,38 @@ const ARQ={
 const CORES=['roxo','laranja','azul','verde','vermelho','turquesa'];
 const URLS={};
 function testarImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});}
+function semImg(k){
+  document.querySelectorAll('img[data-img="'+k+'"]').forEach(el=>{el.style.display='none';});
+  if(k==='astronauta'){const h=document.querySelector('.hero');if(h)h.classList.add('sem-astro');}
+}
+let _redesenho=null;
+function aplicarImg(k){
+  const u=URLS[k],root=document.documentElement.style;
+  document.querySelectorAll('img[data-img="'+k+'"]').forEach(el=>{el.src=u;});
+  if(k==='fundo')root.setProperty('--img-fundo','url("'+u+'")');
+  if(k==='reservado')root.setProperty('--rocket','url("'+u+'")');
+  // Planetas: redesenha a grade uma vez só, mesmo que várias imagens cheguem juntas.
+  if(CORES.includes(k)){
+    clearTimeout(_redesenho);
+    _redesenho=setTimeout(()=>{if(document.querySelector('#grade .num'))desenhar();},30);
+  }
+}
+// Cada imagem é aplicada assim que fica pronta (não espera as outras).
 async function resolverImg(k){
   const [p,f]=ARQ[k];
-  for(const c of [PASTAS[p]+f,f]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;return;}}
+  for(const c of [PASTAS[p]+f,f]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;aplicarImg(k);return;}}
+  semImg(k);
 }
-async function iniciarImagens(){
-  await Promise.all(Object.keys(ARQ).map(resolverImg));
-  document.querySelectorAll('img[data-img]').forEach(el=>{const u=URLS[el.dataset.img];if(u)el.src=u;else el.style.display='none';});
-  const root=document.documentElement.style;
-  if(URLS.fundo)root.setProperty('--img-fundo','url("'+URLS.fundo+'")');
-  if(URLS.reservado)root.setProperty('--rocket','url("'+URLS.reservado+'")');
-  if(!URLS.astronauta)document.querySelector('.hero').classList.add('sem-astro');
-  if(document.querySelector('#grade .num'))desenhar();
+function esconderCarregando(){
+  const c=document.getElementById('carregando');if(!c||c.classList.contains('ok'))return;
+  c.classList.add('ok');setTimeout(()=>c.remove(),600);
+}
+function iniciarImagens(){
+  // Imagens principais (fundo, astronauta e planetas) liberam a tela; as demais entram depois.
+  const principais=['fundo','astronauta',...CORES];
+  const todas={};Object.keys(ARQ).forEach(k=>{todas[k]=resolverImg(k);});
+  const limite=new Promise(r=>setTimeout(r,4000));
+  Promise.race([Promise.all(principais.map(k=>todas[k])),limite]).then(esconderCarregando);
 }
 carregar();
 iniciarImagens();
