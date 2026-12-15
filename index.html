@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chá de Fralda do Peter</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="Fundo/17_fundo_espacial_1080x1920.jpg">
+<link rel="preload" as="image" href="img/17_fundo_espacial_1080x1920.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:ital,wght@0,400;0,600;1,600;1,800&display=swap" rel="stylesheet">
 
@@ -638,7 +638,7 @@ function aplicarImg(k){
 // Cada imagem é aplicada assim que fica pronta (não espera as outras).
 async function resolverImg(k){
   const [p,f]=ARQ[k];
-  for(const c of [PASTAS[p]+f,f]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;aplicarImg(k);return;}}
+  for(const c of [...new Set(['img/'+f,'img/'+PASTAS[p]+f,PASTAS[p]+f,f])]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;aplicarImg(k);return;}}
   semImg(k);
 }
 function esconderCarregando(){
