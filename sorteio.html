@@ -184,8 +184,28 @@ async function iniciarImagens(){
 // ===== SORTEIO =====
 const btn=$('sortear'),num=$('numero'),orbit=$('orbit'),result=$('resultado'),palco=$('palco');
 let rodando=false;
+
+// ===== EFEITO SONORO (toca 1x por sorteio; abaixa a música de fundo enquanto toca) =====
+const efeito=new Audio('audio/efeito.mp3');efeito.preload='auto';efeito.loop=false;
+const VOL_FUNDO_BAIXO=0.1;
+let volFundoOriginal=null;
+function musicaFundo(){return document.getElementById('musicaFundo');}
+function baixarFundo(){const m=musicaFundo();if(!m)return;if(volFundoOriginal===null)volFundoOriginal=m.volume;m.volume=VOL_FUNDO_BAIXO;}
+function restaurarFundo(){const m=musicaFundo();if(m&&volFundoOriginal!==null)m.volume=volFundoOriginal;volFundoOriginal=null;}
+efeito.addEventListener('ended',restaurarFundo);
+efeito.addEventListener('error',restaurarFundo);
+function tocarEfeito(){
+  try{
+    efeito.pause();efeito.currentTime=0;
+    baixarFundo();
+    const p=efeito.play();
+    if(p&&p.catch)p.catch(restaurarFundo);
+  }catch(e){restaurarFundo();}
+}
+
 btn.onclick=()=>{
   if(rodando)return;rodando=true;btn.disabled=true;btn.textContent='SORTEANDO...';
+  tocarEfeito();
   result.textContent='A nave está percorrendo os números...';
   num.classList.remove('revelado');orbit.classList.add('rolling');if(!reduz)palco.classList.add('rolando');
   const final=Math.floor(Math.random()*101),total=reduz?10:34;let i=0;
