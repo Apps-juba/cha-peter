@@ -101,21 +101,11 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 .info p{margin:0;flex:1;text-align:center;color:#dbe5ff}
 .chao{position:relative;overflow:hidden;margin:-26px -14px 0;pointer-events:none;z-index:-1}
 .terra{display:block;position:relative;left:50%;width:min(135vw,900px);max-width:none;height:auto;transform:translateX(-50%)}
+.musica-toggle{position:fixed;right:12px;top:12px;z-index:50;padding:7px 12px;border-radius:999px;font:600 .72rem 'Poppins',sans-serif;color:#fff;background:rgba(8,14,52,.72);border:1px solid rgba(98,231,255,.5);cursor:pointer;user-select:none;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.luz{animation:none}}
-#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1b2a6b,#070a24 70%);color:#f7f9ff;text-align:center;transition:opacity .5s,visibility .5s}
-#splash.fim{opacity:0;visibility:hidden;pointer-events:none}
-html.embutido #splash{display:none}
-.sp-foguete{font-size:3.2rem;animation:spVoo 1.6s ease-in-out infinite}
-@keyframes spVoo{0%,100%{transform:translateY(6px) rotate(-8deg)}50%{transform:translateY(-10px) rotate(-8deg)}}
-.sp-tit{font:600 1.05rem 'Orbitron',sans-serif;margin:14px 0;color:#62e7ff}
-.sp-barra{width:min(60vw,240px);height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:0 auto}
-.sp-barra i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#62e7ff,#ffe6a6);transition:width .3s}
-.sp-sub{margin-top:12px;font-size:.78rem;color:#c3cdee}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-live="polite"><div><div class="sp-foguete">🚀</div><div class="sp-tit">Preparando o sorteio…</div><div class="sp-barra"><i id="spFill"></i></div><div class="sp-sub">Carregando a nave</div></div></div>
-<script>if(window.top!==window.self)document.documentElement.classList.add('embutido');setTimeout(function(){var e=document.getElementById('splash');if(e)e.classList.add('fim');},12000);</script>
 <main>
   <a class="back" href="index.html">← Voltar para os planetas</a>
 
@@ -156,6 +146,9 @@ html.embutido #splash{display:none}
 </main>
 <div class="chao"><img class="terra" data-img="terra" alt="" aria-hidden="true"></div>
 
+<audio id="musicaFundo" src="audio/musica.mp3" loop preload="auto"></audio>
+<a id="toggleMusica" class="musica-toggle" role="button" tabindex="0" aria-label="Ligar ou desligar a música de fundo">🔊 Desligar música</a>
+
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTWGS2TRBHIBUJxF47kaFPlh6AkHtqNJctoHH8AjOeLaMsg/exec';
 
@@ -179,24 +172,13 @@ async function resolverImg(k){
   const cand=[PASTAS[p]+f,f,...Object.values(PASTAS).map(x=>x+f)];
   for(const c of [...new Set(cand)]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;return;}}
 }
-const embutido=window.top!==window.self;
-const CRITICAS=['fundo','esfera','painelTitulo','painelSec','botao','foguete','saturno'];
-function aplicar(k){
-  const u=URLS[k];
-  document.querySelectorAll('[data-img="'+k+'"]').forEach(el=>{if(u)el.src=u;else el.style.display='none';});
-  document.querySelectorAll('[data-bg="'+k+'"]').forEach(el=>{if(u){el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');}});
-  if(!u)return;
-  if(k==='fundo')document.documentElement.style.setProperty('--img-fundo','url("'+u+'")');
-  if(k==='esfera')$('orbit').classList.add('tem-img');
-  if(k==='mao')$('mao').innerHTML='<img class="ico" src="'+u+'" alt="">';
-}
 async function iniciarImagens(){
-  const fill=$('spFill');let feitas=0;
-  const criticas=Promise.all(CRITICAS.map(k=>resolverImg(k).then(()=>{aplicar(k);feitas++;if(fill)fill.style.width=(10+feitas/CRITICAS.length*90)+'%';})));
-  await Promise.race([criticas,new Promise(r=>setTimeout(r,8000))]);
-  const sp=$('splash');if(sp)sp.classList.add('fim');
-  if(embutido){try{parent.postMessage('sorteio-pronto','*');}catch(e){}}
-  await Promise.all(Object.keys(ARQ).filter(k=>!CRITICAS.includes(k)).map(k=>resolverImg(k).then(()=>aplicar(k))));
+  await Promise.all(Object.keys(ARQ).map(resolverImg));
+  document.querySelectorAll('[data-img]').forEach(el=>{const u=URLS[el.dataset.img];if(u)el.src=u;else el.style.display='none';});
+  document.querySelectorAll('[data-bg]').forEach(el=>{const u=URLS[el.dataset.bg];if(u){el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');}});
+  if(URLS.fundo)document.documentElement.style.setProperty('--img-fundo','url("'+URLS.fundo+'")');
+  if(URLS.esfera)$('orbit').classList.add('tem-img');
+  if(URLS.mao)$('mao').innerHTML='<img class="ico" src="'+URLS.mao+'" alt="">';
 }
 
 // ===== SORTEIO =====
@@ -241,14 +223,6 @@ async function mostrarResultado(n){
 function finalizar(){rodando=false;btn.disabled=false;btn.textContent='↻ SORTEAR NOVAMENTE';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 iniciarImagens();
-
-// Quando aberto dentro da página principal: "Voltar" fecha o sorteio e a música segue tocando lá.
-if(embutido){
-  document.documentElement.style.overscrollBehavior='contain';
-  const volta=document.querySelector('.back');
-  if(volta)volta.addEventListener('click',e=>{e.preventDefault();try{parent.postMessage('fechar-sorteio','*');}catch(err){}});
-  ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,()=>{try{parent.postMessage('interacao','*');}catch(e){}},{capture:true,once:true}));
-}
 </script>
 <script src="musica.js"></script>
 </body>
