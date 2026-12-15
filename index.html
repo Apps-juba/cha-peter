@@ -244,6 +244,9 @@ header:before{display:none}
 .boa-sorte{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;padding:11px;border-radius:999px;font:italic 600 .95rem 'Poppins',sans-serif;color:#fff}
 .boa-sorte .ico{width:28px;height:28px}
 </style>
+<style>
+.musica-toggle{margin-left:16px}
+</style>
 </head>
 <body>
 <header>
@@ -294,7 +297,9 @@ header:before{display:none}
 <div class="boa-sorte neon"><img class="ico" data-img="estrela" alt=""> Boa sorte nessa missão!</div>
 </main>
 
-<footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a></footer>
+<footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a><a id="toggleMusica" class="musica-toggle" role="button" tabindex="0" aria-label="Ligar ou desligar a música de fundo">🔊 Desligar música</a></footer>
+
+<audio id="musicaFundo" src="audio/musica.mp3" loop preload="auto"></audio>
 
 <div class="overlay" id="ovForm">
   <div class="box">
@@ -620,6 +625,41 @@ async function iniciarImagens(){
 }
 carregar();
 iniciarImagens();
+
+// ===== MÚSICA DE FUNDO =====
+(function(){
+  const musica=$('musicaFundo'),botao=$('toggleMusica');
+  musica.volume=0.4; // 0 a 1
+  let desligadaPeloUsuario=false;
+  try{desligadaPeloUsuario=localStorage.getItem('musicaDesligada')==='1';}catch(e){}
+  const gatilhos=['pointerup','touchend','click','keydown'];
+  function rotulo(){botao.textContent=(desligadaPeloUsuario||musica.paused)?'🔇 Ligar música':'🔊 Desligar música';}
+  function removerGatilhos(){gatilhos.forEach(t=>document.removeEventListener(t,gatilho,true));}
+  function tocar(){
+    if(desligadaPeloUsuario)return;
+    const p=musica.play();
+    if(p&&p.then)p.then(removerGatilhos).catch(()=>{});
+  }
+  // Se o navegador bloquear o autoplay, começa no primeiro toque/clique na página.
+  function gatilho(e){if(e.target.closest&&e.target.closest('#toggleMusica'))return;tocar();}
+  function alternar(){
+    if(musica.paused||desligadaPeloUsuario){
+      desligadaPeloUsuario=false;removerGatilhos();musica.play().catch(()=>{});
+    }else{
+      desligadaPeloUsuario=true;musica.pause();
+    }
+    try{localStorage.setItem('musicaDesligada',desligadaPeloUsuario?'1':'0');}catch(e){}
+    rotulo();
+  }
+  botao.addEventListener('click',alternar);
+  botao.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar();}});
+  musica.addEventListener('play',rotulo);musica.addEventListener('pause',rotulo);
+  // Pausa quando a aba/app vai para segundo plano e retoma ao voltar.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)musica.pause();else tocar();});
+  if(desligadaPeloUsuario){rotulo();return;}
+  gatilhos.forEach(t=>document.addEventListener(t,gatilho,true));
+  tocar();rotulo();
+})();
 </script>
 </body>
 </html>
