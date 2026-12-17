@@ -625,7 +625,7 @@ $('salvarPix').onclick=async()=>{
 };
 $('trocarSenha').onclick=async()=>{
   const atual=$('senhaAtual').value||adminSenha,nova=$('senhaNova').value,nova2=$('senhaNova2').value;
-  if(nova.length<6){$('msgConfig').textContent='A nova senha deve ter pelo menos 6 caracteres.';return;}
+  if(nova.length<4){$('msgConfig').textContent='A nova senha deve ter pelo menos 4 caracteres.';return;}
   if(nova!==nova2){$('msgConfig').textContent='As duas novas senhas não são iguais.';return;}
   $('msgConfig').textContent='Salvando...';
   const j=await postAdminRaw({acao:'trocarSenha',senha:adminSenha,senhaAtual:atual,novaSenha:nova});
